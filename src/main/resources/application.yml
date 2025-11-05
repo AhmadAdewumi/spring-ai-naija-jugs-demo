@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: naijajugs
+  ai:
+    openai:
+      api-key: ${API_KEY}
+      base-url: https://openrouter.ai/api
+      chat:
+        options:
+          model: openai/gpt-oss-20b:free
+

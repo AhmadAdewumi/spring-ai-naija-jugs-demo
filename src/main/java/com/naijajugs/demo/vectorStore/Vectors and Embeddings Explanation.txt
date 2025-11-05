@@ -1,0 +1,66 @@
+1. RAG (Retrieval-Augmented Generation)
+RAG is a method that combines your own data with an AI model’s reasoning. Instead of relying only on what the model was trained on,
+RAG retrieves relevant information from external sources (like documents or databases),
+adds that context to the user’s question, and then asks the model to generate a final answer.
+In short: retrieve relevant data → augment the prompt → generate a better answer.
+
+2. Embeddings
+An embedding is a numerical representation of text. It is the process of turning words, sentences, or documents into vectors (lists of numbers) that capture meaning, not just exact words.
+Two texts with similar meanings will have similar embeddings. For example, “Spring beans” and “dependency injection” produce vectors that are close to each other.
+
+| Text                        | Example Embedding (shortened form, can be as long as a thousand) |
+| --------------------------- | ----------------------------- |
+| "Spring Boot tutorial"      | [0.12, -0.33, 0.91, ...]      | --> that is the mathematical representation or call it mathematical meaning
+| "Guide to Spring framework" | [0.10, -0.29, 0.88, ...]      |
+
+
+3. Vectors
+A vector is just the actual list of numbers that comes out of an embedding, that is what the AI stores and compares.
+These vectors live in a “vector space,” where mathematical distance (like cosine similarity) tells us how related two texts are.
+The closer two vectors are, the more semantically similar the texts are.
+ Take this view as an instance:
+                ^
+                |         ● "Spring Security"
+                |    ● "Spring Boot guide"
+                |             ● "JPA tutorial"
+                |
+                +--------------------------------->
+The distance between the points shows how related the meanings are.
+The smaller the distance, the higher the semantic similarity.
+
+4. Vector Store
+A vector store is a specialized database that stores embeddings (vectors) and lets us search for similar ones quickly.
+In RAG systems, it’s where all the document chunks live, waiting to be retrieved when the user asks a related question.
+
+================== IN SHORT =================
+    Your data → Embeddings → Vector Store → Retrieve relevant chunks → AI use them in prompt → Accurate answers.
+
+5. VectorStoreDocumentRetriever
+A VectorStoreDocumentRetriever is the component responsible for fetching relevant pieces of information from a vector store.
+When we pass it a user query, it converts that text into an embedding (a numerical vector) using the same embedding model that was used to store our documents.
+It then compares this query vector to the stored vectors and retrieves the most similar ones, meaning the chunks of text most related to the user’s question.
+
+6. Advisors
+An Advisor in Spring is a component that can intercept method calls and add extra behavior before or after they run.
+It comes from Spring’s Aspect-Oriented Programming (AOP) system, which powers features like transactions and security.
+
+7. RetrievalAugmentationAdvisor
+In Spring AI, an Advisor works the same way but for AI prompts.
+The RetrievalAugmentationAdvisor, intercepts a chat request before it reaches the model,
+retrieves the relevant context from a vector store, and injects that context into the prompt.
+This lets the model answer with document-based information instead of relying only on its internal knowledge.
+
+For example:
+-- Original prompt --> Who are the speakers for the JUG sessions?
+ - Spring AI see that RetrievalAugmentationAdvisor is registered as a bean
+
+ a. RetrievalAugmentationAdvisor then intercepts and calls the VectorStoreDocumentRetriever.
+ b. The retriever looks into our vector store, finds the top matching pieces of text that are semantically similar to the question.
+ c. The advisor injects those chunks into our prompt automatically.
+
+The original prompt then becomes something like --> Here are some related notes (Context):
+                                                   [chunk 1]
+                                                   [chunk 2]
+                                                   [chunk 3]
+                                                   Now, answer the question: Who are the speakers for the JUG sessions?
+
